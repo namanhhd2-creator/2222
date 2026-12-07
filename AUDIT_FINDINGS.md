@@ -20,3 +20,13 @@ This is a **partial source import**, NOT a complete mirror and NOT a certified-c
 ## Conclusions
 
 No confirmed malware based on this limited static review, but no claim of safety is warranted. Do not authenticate your primary ChatGPT account or run installers from this snapshot pending full import, dependency analysis, isolation tests and follow-up review.
+
+## Hardening changes applied (security-audit only)
+
+- Disabled `launcher/electron/update.cjs`: no remote release checks/downloads or installation. Its controller reports `disabled`; installation throws.
+- Disabled `launcher/electron/update-worker.cjs`: cannot execute an updater payload.
+- Disabled `scripts/install.sh`, `scripts/install-launcher.sh`, `scripts/install-launcher.ps1`: remote installer scripts exit with an error.
+- Disabled `.github/workflows/release.yml` publishing/build pipeline (manual harmless no-op only).
+- Blocked `browser-host.cjs::installPasskeyLogin()` before importing third-party browser cookies/local storage. The legacy implementation remains unreachable and must be removed in a full refactor. This deliberately disables automatic passkey session transfer.
+
+These changes do **not** establish a clean application. Other executable paths, regular session cookies, proxy handling, bundled runtime installer and dependencies remain, and the repository is only a partial import. The Electron launcher and its tests have not been run or validated. Avoid real credentials until a complete audit and isolated tests are finished.
