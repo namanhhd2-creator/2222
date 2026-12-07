@@ -29,8 +29,8 @@ The `security-audit` GitHub Actions verification on commit `8893d6fb90286e7138dc
 
 The original full launcher test command failed because existing legacy tests assert that disabled update, installer and passkey transfer features still work. Those obsolete tests have **not** been rewritten and should not be represented as passing.
 
-The Windows packaging job is separate; inspect its exact result and artifact at:
-https://github.com/namanhhd2-creator/2222/actions/runs/47879060194
+The Windows packaging job successfully produced an NSIS Windows .exe in the first run, but its artifact upload failed because CI looked in `launcher/release` while the packager writes to `launcher/artifacts`. The workflow has been corrected to upload `launcher/artifacts/*.exe`. The actual uploaded artifact must be verified in the latest workflow run:
+https://github.com/namanhhd2-creator/2222/actions
 
 ## Risks / limitations
 

@@ -1,7 +1,7 @@
 name: Audited source verification and Windows test build
 on:
   push:
-    branches: [security-audit]
+    branches: [security-audit, main]
   workflow_dispatch:
 concurrency:
   group: security-audit-${{ github.ref }}
@@ -70,6 +70,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-unsigned-security-audit
-          path: launcher/release/*.exe
+          path: launcher/artifacts/*.exe
           if-no-files-found: error
           retention-days: 7
