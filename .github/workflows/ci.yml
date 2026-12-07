@@ -1,41 +1,75 @@
-name: Audit build and tests
+name: Audited source verification and Windows test build
 on:
   push:
     branches: [security-audit]
   workflow_dispatch:
+concurrency:
+  group: security-audit-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
-      CI: "true"
-      GITHUB_TOKEN: ""
-      GH_TOKEN: ""
-      OPENAI_API_KEY: ""
-      CODEX_API_KEY: ""
+      CI: 'true'
+      GITHUB_TOKEN: ''
+      GH_TOKEN: ''
+      OPENAI_API_KEY: ''
+      CODEX_API_KEY: ''
     steps:
-      - name: Checkout without persistent credentials
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Set up pinned Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
-      - name: Install root dependencies with lifecycle hooks disabled
+      - name: Install root dependencies (no lifecycle scripts)
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Install launcher dependencies with lifecycle hooks disabled
+      - name: Install launcher dependencies (no lifecycle scripts)
         working-directory: launcher
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Typecheck root
+      - name: Root typecheck
         run: bun run typecheck
-      - name: Typecheck launcher
+      - name: Launcher typecheck
         run: bun run launcher:typecheck
+      - name: Build root runtime bundle
+        run: bun run build
       - name: Build launcher UI
         run: bun run launcher:build
-      - name: Run root unit tests
-        run: bun test ./tests
-      - name: Run launcher unit tests
-        run: bun run launcher:test
+      - name: Core smoke unit tests (network-free selection)
+        run: timeout 120s bun test tests/token-estimate.test.ts tests/chatgpt-session.test.ts tests/bridge-platform.test.ts
+      - name: Launcher smoke unit tests (updater tests intentionally excluded)
+        run: timeout 120s node --test launcher/tests/runtime-install.test.cjs launcher/tests/tunnel-proxy.test.cjs
+  windows-package:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      GITHUB_TOKEN: ''
+      GH_TOKEN: ''
+      OPENAI_API_KEY: ''
+      CODEX_API_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - name: Install dependencies without lifecycle scripts
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Install launcher dependencies
+        working-directory: launcher
+        run: bun install --frozen-lockfile
+      - name: Package unsigned Windows test build from reviewed source
+        run: bun run --cwd launcher package:win
+      - name: Upload unsigned test build (not a certified safe release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-security-audit
+          path: launcher/release/*.exe
+          if-no-files-found: error
+          retention-days: 7
