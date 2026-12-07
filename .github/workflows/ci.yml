@@ -1,8 +1,41 @@
-name: CI paused until audit
+name: Audit build and tests
 on:
+  push:
+    branches: [security-audit]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  paused:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      GITHUB_TOKEN: ""
+      GH_TOKEN: ""
+      OPENAI_API_KEY: ""
+      CODEX_API_KEY: ""
     steps:
-      - run: echo 'CI execution paused pending source audit.'
+      - name: Checkout without persistent credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up pinned Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.0
+      - name: Install root dependencies with lifecycle hooks disabled
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Install launcher dependencies with lifecycle hooks disabled
+        working-directory: launcher
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Typecheck root
+        run: bun run typecheck
+      - name: Typecheck launcher
+        run: bun run launcher:typecheck
+      - name: Build launcher UI
+        run: bun run launcher:build
+      - name: Run root unit tests
+        run: bun test ./tests
+      - name: Run launcher unit tests
+        run: bun run launcher:test
