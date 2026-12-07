@@ -2846,6 +2846,7 @@ class BrowserHost {
   }
 
   async installPasskeyLogin(transfer) {
+    throw new Error("Security policy: importing external browser cookies or passkey storage is disabled");
     requireAutomaticBrowserInspection(this, "Automated ChatGPT session import");
     if (!transfer || typeof transfer !== "object" || typeof transfer.cleanup !== "function") {
       throw new Error("Passkey sign-in returned an invalid transfer handle");
