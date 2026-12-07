@@ -1,15 +1,17 @@
+> **SECURITY REVIEW BUILD:** This independent copy disables remote updates, third-party cookie import and release installers. Do not download or install binaries from the upstream project as part of this audited fork. Review AUDIT_FINDINGS.md before use. Not certified malware-free.
+
 <p align="center">
   <img src="assets/readme/hero.svg" width="960" alt="웹 모델로 전환해도, Codex는 그대로. 내 ChatGPT 플랜. 내 작업 흐름. 모델의 가능성을 최대한.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/miuuyy/codex-chatgpt-web/releases/download/v6.2.2/codex-web-gpt-6.2.2-win-x64.exe"><img src="assets/readme/download-windows.svg" width="224" height="64" alt="Windows · x64"></a>&nbsp;
-  <a href="https://github.com/miuuyy/codex-chatgpt-web/releases/download/v6.2.2/codex-web-gpt-6.2.2-mac-arm64.dmg"><img src="assets/readme/download-macos.svg" width="224" height="64" alt="macOS · Apple silicon"></a>&nbsp;
-  <a href="https://github.com/miuuyy/codex-chatgpt-web/releases/download/v6.2.2/codex-web-gpt-6.2.2-linux-x64.AppImage"><img src="assets/readme/download-linux.svg" width="224" height="64" alt="Linux · x64"></a>
+  <span>Unverified upstream binaries disabled — build audited source only</span>&nbsp;
+  <span>Unverified upstream binaries disabled — build audited source only</span>&nbsp;
+  <span>Unverified upstream binaries disabled — build audited source only</span>
 </p>
 
 <p align="center">
-  <a href="https://github.com/miuuyy/codex-chatgpt-web/releases/download/v6.2.2/codex-web-gpt-6.2.2-mac-x64.dmg">macOS Intel</a> · <a href="https://github.com/miuuyy/codex-chatgpt-web/releases/latest">모든 릴리스</a>
+  <span>Unverified upstream binaries disabled — build audited source only</span> · <span>Upstream releases not verified</span>
 </p>
 
 <p align="center">
